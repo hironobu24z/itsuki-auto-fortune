@@ -417,7 +417,7 @@ var K60=[];for(var i=0;i<60;i++)K60.push({num:i+1,stem:STEMS[i%10],branch:BRANCH
 function getTcName(n){var g=Math.ceil(n/10);return["戌亥","申酉","午未","辰巳","寅卯","子丑"][g-1]+"天中殺";}
 function getTcBr(n){var g=Math.ceil(n/10);return[["戌","亥"],["申","酉"],["午","未"],["辰","巳"],["寅","卯"],["子","丑"]][g-1];}
 
-var ZK={"子":[["癸",31]],"丑":[["癸",9],["辛",3],["己",19]],"寅":[["戊",8],["丙",7],["甲",16]],"卯":[["乙",31]],"辰":[["乙",9],["癸",3],["戊",19]],"巳":[["戊",5],["庚",9],["丙",17]],"午":[["己",20],["丁",11]],"未":[["丁",9],["乙",3],["己",19]],"申":[["戊",10],["壬",3],["庚",18]],"酉":[["辛",31]],"戌":[["辛",9],["丁",3],["戊",19]],"亥":[["甲",12],["壬",19]]};
+var ZK={"子":[["癸",31]],"丑":[["癸",9],["辛",3],["己",19]],"寅":[["戊",7],["丙",7],["甲",17]],"卯":[["乙",31]],"辰":[["乙",9],["癸",3],["戊",19]],"巳":[["戊",5],["庚",9],["丙",17]],"午":[["己",19],["丁",12]],"未":[["丁",9],["乙",3],["己",19]],"申":[["戊",10],["壬",3],["庚",18]],"酉":[["辛",31]],"戌":[["辛",9],["丁",3],["戊",19]],"亥":[["甲",12],["壬",19]]};
 
 function getZK(br,dc){var t=ZK[br],c=0;for(var i=0;i<t.length;i++){c+=t[i][1];if(dc<=c)return t[i][0];}return t[t.length-1][0];}
 function allZK(br){return ZK[br].map(function(x){return x[0];});}
@@ -436,7 +436,8 @@ function fromJDN(j){var a=j+32044,b=Math.floor((4*a+3)/146097),c=a-Math.floor(14
 function sunL(jd){var T=(jd-2451545)/36525,L=280.46646+36000.76983*T+.0003032*T*T;L=((L%360)+360)%360;var M=357.52911+35999.05029*T-.0001537*T*T;M=((M%360)+360)%360;var Mr=M*Math.PI/180;var C=(1.914602-.004817*T-.000014*T*T)*Math.sin(Mr)+(.019993-.000101*T)*Math.sin(2*Mr)+.000289*Math.sin(3*Mr);var s=L+C,w=125.04-1934.136*T;s-=.00569+.00478*Math.sin(w*Math.PI/180);return((s%360)+360)%360;}
 var ST=[{mo:1,lon:315,am:2,ad:4},{mo:2,lon:345,am:3,ad:6},{mo:3,lon:15,am:4,ad:5},{mo:4,lon:45,am:5,ad:6},{mo:5,lon:75,am:6,ad:6},{mo:6,lon:105,am:7,ad:7},{mo:7,lon:135,am:8,ad:7},{mo:8,lon:165,am:9,ad:8},{mo:9,lon:195,am:10,ad:8},{mo:10,lon:225,am:11,ad:7},{mo:11,lon:255,am:12,ad:7},{mo:12,lon:285,am:1,ad:6}];
 function aD(a,b){var d=b-a;while(d>180)d-=360;while(d<-180)d+=360;return d;}
-function fS(yr,s){var ay=yr;if(s.am===1&&s.mo===12)ay=yr+1;var j=toJDN(ay,s.am,s.ad)-5;for(var i=0;i<25;i++){var l1=sunL(j-.875),l2=sunL(j+.125);if(aD(s.lon,l1)<=0&&aD(s.lon,l2)>0)return j;j++;}return toJDN(ay,s.am,s.ad);}
+var FS_FIX={"1919-8":8,"1953-1":6,"1982-10":9,"2013-4":5,"2023-1":6,"2031-11":8};
+function fS(yr,s){var ay=yr;if(s.am===1&&s.mo===12)ay=yr+1;var fx=FS_FIX[ay+"-"+s.am];if(fx)return toJDN(ay,s.am,fx);var j=toJDN(ay,s.am,s.ad)-5;for(var i=0;i<25;i++){var l1=sunL(j-.875),l2=sunL(j+.125);if(aD(s.lon,l1)<=0&&aD(s.lon,l2)>0)return j;j++;}return toJDN(ay,s.am,s.ad);}
 
 function fM(y,m,d){var bj=toJDN(y,m,d),all=[];for(var yy=y-1;yy<=y+1;yy++)for(var i=0;i<ST.length;i++)all.push({mo:ST[i].mo,jdn:fS(yy,ST[i])});all.sort(function(a,b){return a.jdn-b.jdn;});var p=null,n=null;for(var i=0;i<all.length-1;i++){if(bj>=all[i].jdn&&bj<all[i+1].jdn){p=all[i];n=all[i+1];break;}}if(!p)return null;var lc=fS(y,ST[0]);return{p:p,n:n,df:bj-p.jdn+1,dt:n.jdn-bj,cy:bj>=lc?y:y-1,lm:p.mo};}
 function dK(y,m,d){return K60[((toJDN(y,m,d)+49)%60+60)%60];}
@@ -448,7 +449,7 @@ var SHIGOU=[['子','丑'],['寅','亥'],['卯','戌'],['辰','酉'],['巳','申'
 var SANGOU=[{b:['申','子','辰'],e:'水'},{b:['亥','卯','未'],e:'木'},{b:['寅','午','戌'],e:'火'},{b:['巳','酉','丑'],e:'金'}];
 var HOUSANMI=[{b:['寅','卯','辰'],e:'東方木'},{b:['巳','午','未'],e:'南方火'},{b:['申','酉','戌'],e:'西方金'},{b:['亥','子','丑'],e:'北方水'}];
 var TAICHU=[['子','午'],['丑','未'],['寅','申'],['卯','酉'],['辰','戌'],['巳','亥']];
-var HAHOU=[['子','酉'],['丑','辰'],['寅','亥'],['卯','午'],['巳','申'],['未','戌']];
+var HAHOU=[['子','酉'],['丑','辰'],['卯','午'],['未','戌']];
 var GAIHOU=[['子','未'],['丑','午'],['寅','巳'],['卯','辰'],['申','亥'],['酉','戌']];
 var KEI_MUON=[['寅','巳'],['巳','申'],['申','寅']];
 var KEI_JISEI=[['丑','戌'],['戌','未'],['未','丑']];
@@ -642,7 +643,7 @@ function calc(year,month,day,gender){
   var info=fM(year,month,day);if(!info)return null;
   var dk=dK(year,month,day),yk=yK(info.cy),mk=mK(yk.si,info.lm);
   var tc=getTcName(dk.num),tcb=getTcBr(dk.num),df=info.df;
-  var yz=getZK(yk.branch,df),mz=getZK(mk.branch,df),dz=getZK(dk.branch,df);
+  var yz=getZK(yk.branch,df-1),mz=getZK(mk.branch,df-1),dz=getZK(dk.branch,df-1);
   var yzA=allZK(yk.branch),mzA=allZK(mk.branch),dzA=allZK(dk.branch);
   var yzi=STEMS.indexOf(yz),mzi=STEMS.indexOf(mz),dzi=STEMS.indexOf(dz);
   var north=tenS(dk.si,yk.si),west=tenS(dk.si,dzi),center=tenS(dk.si,mzi);
